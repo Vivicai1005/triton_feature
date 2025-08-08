@@ -1,0 +1,35 @@
+diff --git a/python/sglang/srt/layers/attention/triton_ops/decode_attention.py b/python/sglang/srt/layers/attention/triton_ops/decode_attention.py
+index b334d851f..b6fa7d510 100644
+--- a/python/sglang/srt/layers/attention/triton_ops/decode_attention.py
++++ b/python/sglang/srt/layers/attention/triton_ops/decode_attention.py
+@@ -449,7 +449,7 @@ def _decode_grouped_att_m_fwd(
+     if _is_hip:
+         # https://rocm.docs.amd.com/en/docs-6.2.0/how-to/llm-fine-tuning-optimization/optimizing-triton-kernel.html
+         # https://github.com/triton-lang/triton/blob/main/third_party/amd/backend/compiler.py
+-        extra_kargs = {"waves_per_eu": 1, "matrix_instr_nonkdim": 16, "kpack": 2}
++        extra_kargs = {"waves_per_eu": 1, "matrix_instr_nonkdim": 16, "kpack": 1}
+         num_stages = 1
+ 
+     _fwd_grouped_kernel_stage1[grid](
+@@ -572,7 +572,7 @@ def _decode_softmax_reducev_fwd(
+     if _is_hip:
+         # https://rocm.docs.amd.com/en/docs-6.2.0/how-to/llm-fine-tuning-optimization/optimizing-triton-kernel.html
+         # https://github.com/triton-lang/triton/blob/main/third_party/amd/backend/compiler.py
+-        extra_kargs = {"waves_per_eu": 4, "matrix_instr_nonkdim": 16, "kpack": 2}
++        extra_kargs = {"waves_per_eu": 4, "matrix_instr_nonkdim": 16, "kpack": 1}
+ 
+     grid = (batch, head_num)
+     _fwd_kernel_stage2[grid](
+diff --git a/python/sglang/srt/layers/attention/triton_ops/extend_attention.py b/python/sglang/srt/layers/attention/triton_ops/extend_attention.py
+index 67767df9b..8b8197c6b 100644
+--- a/python/sglang/srt/layers/attention/triton_ops/extend_attention.py
++++ b/python/sglang/srt/layers/attention/triton_ops/extend_attention.py
+@@ -391,7 +391,7 @@ def extend_attention_fwd(
+ 
+     extra_kargs = {}
+     if _is_hip:
+-        extra_kargs = {"waves_per_eu": 1, "matrix_instr_nonkdim": 16, "kpack": 2}
++        extra_kargs = {"waves_per_eu": 1, "matrix_instr_nonkdim": 16, "kpack": 1}
+ 
+     _fwd_kernel[grid](
+         q_extend,
